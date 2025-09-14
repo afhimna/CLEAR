@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hapus Karakter • Arsyad</title>
+  <style>
+    body {
+      background: linear-gradient(135deg, #0b1020, #1a1f3c);
+      font-family: 'Segoe UI', sans-serif;
+      color: #fff;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+    .container {
+      max-width: 720px;
+      width: 100%;
+      background: rgba(255,255,255,0.05);
+      padding: 30px;
+      border-radius: 16px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+      backdrop-filter: blur(10px);
+      transition: box-shadow 0.3s ease;
+    }
+    h2 {
+      text-align: center;
+      margin-bottom: 20px;
+      background: linear-gradient(90deg, #6cf0ff, #7a5cff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      font-weight: 800;
+    }
+    label {
+      font-size: 14px;
+      color: #a8b3d1;
+    }
+    textarea, input {
+      width: 100%;
+      padding: 12px;
+      margin-top: 8px;
+      margin-bottom: 16px;
+      border-radius: 10px;
+      border: none;
+      outline: none;
+      background: rgba(255,255,255,0.08);
+      color: #fff;
+      font-size: 14px;
+      resize: vertical;
+      transition: box-shadow 0.3s ease;
+    }
+    textarea:focus, input:focus {
+      box-shadow: 0 0 12px #6cf0ff;
+    }
+    button {
+      padding: 12px 20px;
+      border: none;
+      border-radius: 10px;
+      background: linear-gradient(90deg, #7a5cff, #6cf0ff);
+      color: #000;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.3s ease;
+    }
+    button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 0 16px #6cf0ff;
+    }
+
+    /* Toast ditengah layar */
+    .toast {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0.9);
+      background: linear-gradient(90deg, #7a5cff, #6cf0ff);
+      color: #000;
+      padding: 20px 40px;
+      border-radius: 12px;
+      font-size: 20px;
+      font-weight: 700;
+      box-shadow: 0 0 25px rgba(124, 92, 255, 0.8), 0 0 40px rgba(108, 240, 255, 0.7);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease, transform 0.3s ease;
+      z-index: 1000;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1);
+    }
+
+    /* Animasi fade-in untuk output */
+    #output.fade {
+      animation: fadeIn 0.6s ease;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>🔮 Penghapus Karakter</h2>
+    <label>Teks Asli</label>
+    <textarea id="source" placeholder="Masukkan teks di sini..."></textarea>
+
+    <label>Karakter yang akan dibuang</label>
+    <input id="chars" type="text" placeholder="Contoh: 5fgsk" />
+
+    <button id="process">Hapus</button>
+
+    <textarea id="output" readonly placeholder="Hasil akan muncul di sini..."></textarea>
+
+    <button id="copy">Copy Hasil</button>
+  </div>
+
+  <div class="toast" id="toast">Tersalin ke clipboard ✅</div>
+  <audio id="pling" src="https://actions.google.com/sounds/v1/cartoon/wood_plank_flicks.ogg" preload="auto"></audio>
+
+  <script>
+    const elSource = document.getElementById('source');
+    const elChars = document.getElementById('chars');
+    const elOutput = document.getElementById('output');
+    const btnProcess = document.getElementById('process');
+    const btnCopy = document.getElementById('copy');
+    const toast = document.getElementById('toast');
+    const pling = document.getElementById('pling');
+
+    function sanitizeChars(str) {
+      return [...new Set(str.replace(/\s+/g, '').split(''))].join('');
+    }
+
+    btnProcess.addEventListener('click', () => {
+      const src = elSource.value;
+      const chars = sanitizeChars(elChars.value);
+      if (!chars) {
+        elOutput.value = src;
+        return;
+      }
+      const remove = new Set([...chars]);
+      let result = '';
+      for (const ch of src) if (!remove.has(ch)) result += ch;
+      elOutput.value = result;
+      elOutput.classList.remove('fade');
+      void elOutput.offsetWidth; // trigger reflow
+      elOutput.classList.add('fade');
+    });
+
+    btnCopy.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(elOutput.value);
+        showToast('Hasil berhasil disalin ✅');
+        pling.currentTime = 0;
+        pling.play();
+      } catch {
+        elOutput.select();
+        document.execCommand('copy');
+        showToast('Disalin (fallback) ✅');
+        pling.currentTime = 0;
+        pling.play();
+      }
+    });
+
+    function showToast(msg) {
+      toast.textContent = msg;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2000);
+    }
+  </script>
+</body>
+</html>
