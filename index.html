@@ -1,143 +1,269 @@
-<!DOCTYPE html><html lang="id">
+<!DOCTYPE html>
+<html lang="id">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>C.L.E.A.R (Character Limiter Eraser And Refiner)</title>
-  <style>
-    body {
-      background: #0b1020;
-      font-family: Arial, sans-serif;
-      color: #fff;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      height: 100vh;
-      margin: 0;
-      padding: 15px;
-    }
-    .container {
-      max-width: 800px;
-      width: 100%;
-      background: rgba(255,255,255,0.08);
-      padding: 20px;
-      border-radius: 12px;
-      box-shadow: 0 0 20px rgba(108,240,255,0.5);
-      display: flex;
-      flex-direction: column;
-    }
-    textarea, input {
-      width: 97%;
-      padding: 6px;
-      margin-top: 10px;
-      border-radius: 10px;
-      border: none;
-      outline: none;
-      background: rgba(255,255,255,0.1);
-      color: #fff;
-      resize: vertical;
-    }
-    .button-group {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-top: 15px;
-    }
-    button {
-      flex: 1;
-      padding: 12px 20px;
-      border: none;
-      border-radius: 8px;
-      background: linear-gradient(90deg, #7a5cff, #6cf0ff);
-      color: #000;
-      font-weight: bold;
-      cursor: pointer;
-      transition: transform 0.15s ease, box-shadow 0.15s ease;
-    }
-    button:active {
-      transform: scale(0.95);
-      box-shadow: 0 0 15px rgba(108,240,255,0.8);
-    }
-    .toast {
-      position: fixed;
-      top: 50%;
-      left: 50%;
-      transform: translate(-50%, -50%);
-      background: linear-gradient(90deg, #7a5cff, #6cf0ff);
-      color: #000;
-      padding: 18px 28px;
-      border-radius: 12px;
-      display: none;
-      font-size: 20px;
-      font-weight: bold;
-      z-index: 9999;
-      box-shadow: 0 0 25px rgba(108,240,255,0.9);
-      opacity: 0;
-      transition: opacity 0.3s ease;
-    }
-    .toast.show {
-      display: block;
-      opacity: 1;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C.L.E.A.R (Character Limiter Eraser And Refiner)</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:16px;min-height:100vh;background:#0b1020;color:#eef1ff;font-family:system-ui,Arial,sans-serif}
+main{max-width:980px;margin:auto}
+h1{margin:8px 0 0;font-size:2.2rem;letter-spacing:.12em;color:#6cf0ff}
+header p{margin:2px 0 20px;color:#aab2d5}
+.io{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+label{font-weight:bold}
+textarea,input[type=text]{width:100%;margin-top:6px;padding:10px;border:1px solid #343d63;border-radius:8px;background:#151b33;color:inherit;font:inherit}
+textarea{height:240px;resize:vertical;line-height:1.7}
+:focus-visible{outline:2px solid #6cf0ff;outline-offset:2px}
+small{display:block;margin-top:4px;color:#aab2d5}
+fieldset{margin:16px 0 0;padding:12px;border:1px solid #343d63;border-radius:8px;display:flex;flex-wrap:wrap;gap:10px 18px}
+legend{font-weight:bold;padding:0 6px}
+fieldset label{font-weight:normal;cursor:pointer}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-top:16px}
+.buttons{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+button{flex:1 1 130px;padding:11px;border:0;border-radius:8px;background:#252d50;color:#eef1ff;font-weight:bold;cursor:pointer}
+button.utama{background:linear-gradient(90deg,#7a5cff,#6cf0ff);color:#000}
+button:active{transform:scale(.97)}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);padding:12px 22px;border-radius:8px;background:#6cf0ff;color:#000;font-weight:bold;opacity:0;pointer-events:none;transition:opacity .25s}
+#toast.show{opacity:1}
+
+body{background:#080b1a;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:-30%;z-index:-1;filter:blur(40px);background:radial-gradient(circle at 25% 30%,#7a5cff66,transparent 35%),radial-gradient(circle at 75% 35%,#6cf0ff44,transparent 32%),radial-gradient(circle at 55% 80%,#ff5ca833,transparent 35%);animation:aurora 18s ease-in-out infinite alternate}
+@keyframes aurora{to{transform:translate(6%,-5%) rotate(12deg) scale(1.1)}}
+header{text-align:center}
+h1{font-size:clamp(2.6rem,10vw,5rem);font-weight:900;background:linear-gradient(90deg,#6cf0ff,#b7a6ff,#ff8cc6,#6cf0ff);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:kilau 7s linear infinite;filter:drop-shadow(0 0 18px #7a5cff88)}
+@keyframes kilau{to{background-position:300% 0}}
+.io>div,fieldset,.fields>div{background:#ffffff0c;border:1px solid #ffffff1f;border-radius:16px;padding:14px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.io>div{transition:box-shadow .3s,border-color .3s}
+.io>div:focus-within{border-color:#6cf0ff;box-shadow:0 0 30px #6cf0ff44}
+.io>div.sapu{animation:sapu .7s ease}
+@keyframes sapu{35%{border-color:#ff8cc6;box-shadow:0 0 36px #ff8cc677}}
+textarea,input[type=text]{background:#060916aa;border-color:#ffffff1a;border-radius:10px}
+fieldset{padding:10px 14px 14px;gap:8px}
+fieldset label{display:flex;align-items:center;gap:7px;padding:7px 14px;border:1px solid #ffffff26;border-radius:99px;transition:.2s}
+fieldset label:hover{transform:translateY(-2px);border-color:#6cf0ff}
+fieldset label:has(:checked){background:linear-gradient(90deg,#7a5cff,#6cf0ff);border-color:transparent;color:#05070f;font-weight:bold;box-shadow:0 0 16px #6cf0ff66}
+fieldset input{accent-color:#05070f}
+button{position:relative;overflow:hidden;border:1px solid #ffffff22;background:#ffffff12;border-radius:12px;transition:transform .2s,box-shadow .2s}
+button:hover{transform:translateY(-3px);box-shadow:0 8px 24px #7a5cff66}
+button::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(90deg,transparent,#fff6,transparent);transform:skewX(-20deg);transition:left .5s}
+button:hover::after{left:130%}
+.debu{position:fixed;pointer-events:none;z-index:9;font-weight:bold;font-size:20px;color:#ff8cc6;text-shadow:0 0 10px currentColor}
+#toast{box-shadow:0 0 28px #6cf0ffaa}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
 </head>
 <body>
-  <div class="container">
-    <h2>C.L.E.A.R (Character Limiter Eraser And Refiner)</h2>
-    <label>Teks Asli</label>
-    <textarea id="source" placeholder="Masukkan teks di sini..."></textarea><label>Karakter yang akan dibuang</label>
-<input id="chars" type="text" placeholder="Contoh: 5fgsk" />
+<main>
+<header>
+  <h1>C.L.E.A.R</h1>
+  <p>Character Limiter Eraser And Refiner</p>
+</header>
 
-<div class="button-group">
-  <button id="process">Hapus</button>
-  <button id="copy">Copy Hasil</button>
+<div class="io">
+  <div>
+    <label for="source">Teks asli</label>
+    <textarea id="source" dir="auto" placeholder="Masukkan teks di sini..."></textarea>
+    <small id="statIn"></small>
+  </div>
+  <div>
+    <label for="output">Hasil</label>
+    <textarea id="output" dir="auto" readonly placeholder="Hasil muncul otomatis..."></textarea>
+    <small id="statOut"></small>
+  </div>
 </div>
 
-<label>Output</label>
-<textarea id="output" readonly placeholder="Hasil akan muncul di sini..."></textarea>
+<div class="fields">
+  <div>
+    <label for="chars">Karakter</label>
+    <input type="text" id="chars" dir="auto" placeholder="Contoh: 5fgsk">
+  </div>
+  <div>
+    <label for="words">Kata atau frasa yang dibuang</label>
+    <input type="text" id="words" dir="auto" placeholder="Pisahkan dengan koma">
+  </div>
+</div>
 
-  </div>  <div class="toast" id="toast">Tersalin ✅</div>  <script>
-    const elSource = document.getElementById('source');
-    const elChars = document.getElementById('chars');
-    const elOutput = document.getElementById('output');
-    const btnProcess = document.getElementById('process');
-    const btnCopy = document.getElementById('copy');
-    const toast = document.getElementById('toast');
+<fieldset>
+  <legend>Cara kerja karakter</legend>
+  <label><input type="radio" name="mode" value="buang" checked> Buang yang dipilih</label>
+  <label><input type="radio" name="mode" value="sisakan"> Sisakan hanya yang dipilih</label>
+  <label><input type="checkbox" id="abai"> Abaikan huruf besar/kecil</label>
+</fieldset>
 
-    function sanitizeChars(str) {
-      return [...new Set(str.replace(/\s+/g, '').split(''))].join('');
-    }
+<fieldset>
+  <legend>Kelompok karakter</legend>
+  <label><input type="checkbox" id="angka"> Angka</label>
+  <label><input type="checkbox" id="tanda"> Tanda baca dan simbol</label>
+  <label><input type="checkbox" id="emoji"> Emoji</label>
+  <label><input type="checkbox" id="harakat"> Harakat Arab</label>
+  <label><input type="checkbox" id="tatwil"> Tatwil (ـ)</label>
+  <label><input type="checkbox" id="latin"> Huruf Latin</label>
+  <label><input type="checkbox" id="arab"> Huruf Arab</label>
+</fieldset>
 
-    btnProcess.addEventListener('click', () => {
-      const src = elSource.value;
-      const chars = sanitizeChars(elChars.value);
-      if (!chars) {
-        elOutput.value = src;
-        return;
-      }
-      const remove = new Set([...chars]);
-      let result = '';
-      for (const ch of src) {
-        if (!remove.has(ch)) result += ch;
-      }
-      elOutput.value = result;
-    });
+<fieldset>
+  <legend>Rapikan hasil</legend>
+  <label><input type="checkbox" id="spasi"> Spasi ganda</label>
+  <label><input type="checkbox" id="kosong"> Baris kosong</label>
+  <label><input type="checkbox" id="duplikat"> Baris kembar</label>
+</fieldset>
 
-    btnCopy.addEventListener('click', async () => {
-      try {
-        await navigator.clipboard.writeText(elOutput.value);
-        showToast();
-      } catch (e) {
-        elOutput.select();
-        document.execCommand('copy');
-        showToast();
-      }
-    });
+<div class="buttons">
+  <button class="utama" id="copy">Salin hasil</button>
+  <button id="paste">Tempel teks</button>
+  <button id="swap">Pakai hasil sebagai teks asli</button>
+  <button id="download">Unduh .txt</button>
+  <button id="reset">Kosongkan</button>
+</div>
+</main>
+<div id="toast" role="status"></div>
 
-    function showToast() {
-      toast.classList.add('show');
-      setTimeout(() => {
-        toast.classList.remove('show');
-      }, 1800);
-    }
-  </script></body>
+<script>
+const $ = id => document.getElementById(id);
+const KELOMPOK = {
+  angka: /\p{Nd}/u,
+  tanda: /[\p{P}\p{Sm}\p{Sc}\p{Sk}]/u,
+  emoji: /[\p{Extended_Pictographic}\p{Emoji_Modifier}\p{Regional_Indicator}\uFE0F\u20E3\u200D]/u,
+  harakat: /[\u064B-\u0652\u0670\u06D6-\u06DC\u06DF-\u06E4\u06E7\u06E8\u06EA-\u06ED]/u,
+  tatwil: /\u0640/u,
+  latin: /\p{Script=Latin}/u,
+  arab: /(?=\p{Script=Arabic})\p{L}/u
+};
+
+function proses() {
+  let teks = $('source').value;
+  const abai = $('abai').checked;
+  const kecil = c => abai ? c.toLowerCase() : c;
+
+  // 1. Buang kata atau frasa
+  const kata = $('words').value.split(/[,،]/).map(k => k.trim()).filter(Boolean)
+    .sort((a, b) => b.length - a.length)
+    .map(k => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+  if (kata.length) teks = teks.replace(new RegExp(kata.join('|'), abai ? 'giu' : 'gu'), '');
+
+  // 2. Saring karakter
+  const daftar = new Set([...$('chars').value].map(kecil));
+  const aktif = Object.keys(KELOMPOK).filter(id => $(id).checked).map(id => KELOMPOK[id]);
+  const sisakan = document.querySelector('[name=mode]:checked').value === 'sisakan';
+  if (daftar.size || aktif.length) {
+    teks = [...teks].filter(c => {
+      const kena = daftar.has(kecil(c)) || aktif.some(r => r.test(c));
+      // Mode "sisakan" tetap menjaga spasi dan baris baru
+      return sisakan ? kena || /\s/.test(c) : !kena;
+    }).join('');
+  }
+
+  // 3. Rapikan
+  if ($('spasi').checked) teks = teks.replace(/[^\S\n]+/g, ' ').replace(/^ | $/gm, '');
+  let baris = teks.split('\n');
+  if ($('kosong').checked) baris = baris.filter(b => b.trim());
+  if ($('duplikat').checked) {
+    const ada = new Set();
+    baris = baris.filter(b => !b.trim() || (!ada.has(b) && ada.add(b)));
+  }
+  $('output').value = baris.join('\n');
+  hitung();
+}
+
+function hitung() {
+  const info = t => `${[...t].length} karakter, ${(t.match(/\S+/g) || []).length} kata`;
+  $('statIn').textContent = info($('source').value);
+  const selisih = [...$('source').value].length - [...$('output').value].length;
+  $('statOut').textContent = info($('output').value) + (selisih > 0 ? `, ${selisih} dibuang` : '');
+}
+
+let timer;
+function toast(pesan) {
+  $('toast').textContent = pesan;
+  $('toast').classList.add('show');
+  clearTimeout(timer);
+  timer = setTimeout(() => $('toast').classList.remove('show'), 2000);
+}
+
+document.addEventListener('input', proses);
+document.addEventListener('change', proses);
+
+$('copy').onclick = async () => {
+  if (!$('output').value) return toast('Hasil masih kosong');
+  try {
+    await navigator.clipboard.writeText($('output').value);
+    toast('Tersalin ✅');
+  } catch {
+    $('output').select();
+    toast(document.execCommand('copy') ? 'Tersalin ✅' : 'Gagal menyalin, salin manual');
+  }
+};
+$('paste').onclick = async () => {
+  try {
+    $('source').value = await navigator.clipboard.readText();
+    proses();
+  } catch {
+    $('source').focus();
+    toast('Izin ditolak, tekan Ctrl+V');
+  }
+};
+$('swap').onclick = () => {
+  if (!$('output').value) return toast('Hasil masih kosong');
+  $('source').value = $('output').value;
+  proses();
+};
+$('download').onclick = () => {
+  if (!$('output').value) return toast('Hasil masih kosong');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([$('output').value], {type: 'text/plain;charset=utf-8'}));
+  a.download = 'hasil-clear.txt';
+  a.click();
+  URL.revokeObjectURL(a.href);
+};
+$('reset').onclick = () => {
+  ['source', 'chars', 'words'].forEach(id => $(id).value = '');
+  proses();
+};
+proses();
+
+// ===== Efek tampilan =====
+const diam = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// Judul teracak lalu bersih
+if (!diam) {
+  const h = document.querySelector('h1'), asli = h.textContent;
+  let n = 0;
+  const acak = setInterval(() => {
+    h.textContent = [...asli].map((c, i) => i < n || c === '.' ? c : '#%&@?*'[Math.random() * 6 | 0]).join('');
+    n += .5;
+    if (n > asli.length) { h.textContent = asli; clearInterval(acak); }
+  }, 60);
+}
+
+// Karakter yang dibuang beterbangan
+let lama = 0;
+function efekBuang() {
+  const sisa = new Set($('output').value);
+  const hilang = [...$('source').value].filter(c => !sisa.has(c) && c.trim());
+  const selisih = [...$('source').value].length - [...$('output').value].length;
+  const bertambah = selisih > lama;
+  lama = selisih;
+  if (!bertambah || diam) return;
+  const kotak = $('output').getBoundingClientRect();
+  const panel = $('output').parentElement;
+  panel.classList.remove('sapu');
+  void panel.offsetWidth;
+  panel.classList.add('sapu');
+  hilang.slice(0, 30).forEach(c => {
+    const d = document.createElement('span');
+    d.className = 'debu';
+    d.textContent = c;
+    d.style.left = kotak.left + Math.random() * (kotak.width - 20) + 'px';
+    d.style.top = kotak.top + Math.random() * kotak.height + 'px';
+    document.body.append(d);
+    d.animate([
+      {transform: 'none', opacity: 1},
+      {transform: `translate(${Math.random() * 160 - 80}px, ${-60 - Math.random() * 120}px) rotate(${Math.random() * 360 - 180}deg) scale(.3)`, opacity: 0}
+    ], {duration: 800 + Math.random() * 600, easing: 'ease-out'}).onfinish = () => d.remove();
+  });
+}
+['input', 'change', 'click'].forEach(e => document.addEventListener(e, efekBuang));
+</script>
+</body>
 </html>
